@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/workers/*.ts", "ecosystem.config.cjs"],
+  "project": ["src/**/*.ts"]
+}
