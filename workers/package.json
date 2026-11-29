@@ -17,7 +17,8 @@
     "results:autopilot": "node dist/workers/results-autopilot.js",
     "results:instagram": "node dist/workers/ig-puller.js",
     "video:dissect": "node dist/workers/video-dissect.js",
-    "check": "tsc -p tsconfig.json --noEmit"
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.60.0",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.9",
+    "fast-check": "^3.23.2",
     "typescript": "^5.8.3"
   }
 }
