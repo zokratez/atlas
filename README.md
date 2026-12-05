@@ -1,18 +1,26 @@
 # Atlas
 
-Atlas is a reusable marketing agent layer for Hermes Agent. It turns one Hermes instance into a disciplined marketing operator that can learn a brand, follow channel doctrine, compile that doctrine into executable skills, and preserve what it learns in a human-readable vault.
+Atlas is a reusable marketing-agent layer for Hermes Agent. It turns one Hermes instance into a disciplined marketing operator that can learn a brand, follow channel doctrine, compile that doctrine into executable skills, and keep what it learns in a human-readable vault.
 
-The first profile is Huh?, a Spanish-learning app focused on the moment learners know the words but freeze in real conversation. The same structure is scaffolded for PACO, La Seule Plume, and ooabi.
+The same repo also includes:
 
-Atlas also includes a cross-product Growth R&D layer. This is where Sam can dump articles, competitor examples, customer language, content ideas, clips, hooks, and tactics for proof-checking before they become experiments.
+- **Mission Control** (`apps/mission-control`) — a Next.js operator app for today, queue, calendar, experiments, feed, costs, trends, and a public demo landing.
+- **Workers** (`workers`) — TypeScript jobs for scouting, analysis, copy, dispatch, production, and result collection.
+- **Supabase** schema and migrations under `supabase/`.
 
-## What Atlas Is
+The first brand profile is Huh?, a Spanish-learning app focused on the moment learners know the words but freeze in real conversation. The same vault structure is scaffolded for PACO, La Seule Plume, and ooabi.
 
-Atlas is not a new agent framework. It is the layer above Hermes that makes the agent useful for real marketing work:
+Atlas also has a cross-product Growth R&D layer. This is where sources, competitor examples, customer language, and tactics can be proof-checked before they become experiments.
 
-- A knowledge plane for strategy, brand voice, playbooks, and doctrine.
-- An execution plane that compiles selected vault knowledge into Hermes skills.
-- A memory plane for learning logs, Hermes memory, and future external memory integrations.
+Atlas may analyze and recommend. It may not run autonomous scraping, spend money, or post without an explicit human yes.
+
+## What Atlas is
+
+Atlas is not a new agent framework. It is the layer above Hermes, plus the operator app and workers that sit on the same doctrine:
+
+- A knowledge plane for strategy, brand voice, playbooks, and doctrine (`vault/`).
+- An execution plane that compiles selected vault knowledge into Hermes skills, and a worker plane that runs jobs against Supabase.
+- A memory plane for learning logs, Hermes memory, and Mission Control records.
 
 ```text
                  Human review
@@ -26,102 +34,113 @@ Atlas is not a new agent framework. It is the layer above Hermes that makes the 
                         | compile/sync
                         v
 +------------------------------------------------+
-|             Hermes execution plane             |
-| /opt/data/skills/huh-channel-strategy/SKILL.md |
+|     Hermes skills     |  Mission Control +     |
+|     and workers       |  Supabase records      |
 +-----------------------+------------------------+
-                        |
-                        | run, observe, learn
-                        v
-+------------------------------------------------+
-|               Memory plane                     |
-| Hermes sessions | state db | Atlas learning log|
-+------------------------------------------------+
 ```
 
-## Why It Matters
+## Stack
 
-Most marketing bots are prompt piles. Atlas is designed as an inspectable operating system for brand growth:
+- Markdown vault and Hermes skills, synced with shell scripts
+- Docker Compose for the local Hermes container
+- Next.js and TypeScript for Mission Control
+- Node/TypeScript workers
+- Supabase
 
-- Strategy is versioned in Markdown.
-- Skills are generated from readable doctrine.
-- Channel rules are explicit, not hidden in chat history.
-- Secrets and local runtime data are excluded from the public repo.
-- Reusable brand profiles let the same agent serve different products without losing discipline.
+## Status
 
-## Current Huh? Doctrine
+Public and in active use as an operator workspace. Brand doctrine for Huh? is the most complete. Posting, spend, and schedulers stay human-gated. A Mission Control preview is at [atlas-mission-control-mu.vercel.app](https://atlas-mission-control-mu.vercel.app).
 
-Atlas starts with a sober 90-day acquisition plan:
-
-1. TikTok first.
-2. YouTube Shorts and Instagram Reels as native, watermark-free repurposing paths.
-3. Reddit only as research and careful founder participation.
-4. X ignored as an acquisition engine during the first 90 days.
-
-The creative format is a short faceless screen recording of a real Diego conversation. The hook names the freeze moment immediately, Diego helps with the exact conversation, and the end shows the iOS App Store path clearly.
-
-## Repository Layout
+## Repository layout
 
 ```text
 atlas/
 |-- docker-compose.yml
 |-- vault/
-|   |-- 00-doctrine/
-|   |-- 01-brands/
-|   |-- 02-playbooks/
-|   |-- 03-skills-source/
-|   |-- 04-memory/
-|   |-- 05-intake/
-|   |-- 06-opportunities/
-|   |-- 07-validated/
-|   |-- 08-experiments/
-|   `-- 09-swipe-file/
 |-- skills/
-|   |-- atlas-growth-rd/
-|   `-- huh-channel-strategy/
+|-- apps/mission-control/
+|-- workers/
+|-- supabase/
 |-- scripts/
-|   |-- backup-atlas.sh
-|   |-- sync-skills.sh
-|   `-- verify-no-secrets.sh
 `-- docs/
-    |-- ARCHITECTURE.md
-    |-- HOW-TO-RUN.md
-    `-- INTERFACES.md
 ```
 
-## Safety Model
+## Safety
 
-Atlas is intended to be public. The repo excludes local Hermes data, `.env` files, private keys, auth profiles, and secret-bearing config. Before every commit, run:
+This repo is intended to be public. It excludes local Hermes data, `.env` files, private keys, auth profiles, and secret-bearing config. Before every commit, run:
 
 ```bash
 scripts/verify-no-secrets.sh
 ```
 
-Do not push this repo until the local history and final build report have been reviewed.
+## Quick start
 
-## Quick Start
+### Vault and Hermes
 
 ```bash
-cd ~/Code/atlas
 scripts/verify-no-secrets.sh
+docker compose up -d
 scripts/sync-skills.sh
-scripts/backup-atlas.sh
 ```
 
-See [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md) for the operator workflow.
-See [docs/LOOP-OPERATING-MANUAL.md](docs/LOOP-OPERATING-MANUAL.md) for the controlled loop and Telegram intake workflow.
+See [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md) for the operator workflow and [docs/LOOP-OPERATING-MANUAL.md](docs/LOOP-OPERATING-MANUAL.md) for the controlled loop and Telegram intake workflow.
 
-## Growth R&D Quick Use
+### Mission Control
 
-1. Paste a source-like message into Hermes dashboard or Telegram:
+```bash
+cd apps/mission-control
+cp .env.example .env.local
+# fill in the variable names listed below; do not commit values
+npm install
+npm run dev
+```
+
+Environment variable names:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ALLOWED_EMAILS`
+
+### Workers
+
+```bash
+cd workers
+cp .env.example .env
+# fill in the variable names listed below; do not commit values
+npm install
+npm run build
+```
+
+Environment variable names (not every worker needs every variable):
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ANTHROPIC_API_KEY`
+- `XAI_API_KEY`
+- `ATLAS_WORKER_CONFIG`
+- `GSC_SITE_URL`
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL`
+- `GOOGLE_PRIVATE_KEY`
+- `REVENUECAT_API_KEY`
+- `REVENUECAT_PROJECT_ID`
+- `IG_GRAPH_ACCESS_TOKEN`
+- `IG_USER_ID`
+- `IG_TOKEN_EXPIRES_AT`
+- `RESEND_API_KEY`
+- `PUBLIC_DEMO_EMAIL_FROM`
+- `PUBLIC_DEMO_BASE_URL`
+
+## Growth R&D quick use
+
+1. Paste a source-like message into the Hermes dashboard or Telegram:
    `Atlas intake. Source: <link or text>. Use atlas-growth-rd.`
 2. Atlas saves it into `vault/05-intake/` before analysis.
 3. Hermes analyzes the saved file and should append the result under `## Atlas Analysis`.
-4. File the result into opportunities, experiments, validated patterns, or swipe file.
+4. File the result into opportunities, experiments, validated patterns, or the swipe file.
 
 Fast clipboard capture:
 
 ```bash
-cd ~/Code/atlas
 scripts/intake-source.sh "Source title" "https://source-url-if-any"
 ```
 
